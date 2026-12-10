@@ -14,8 +14,8 @@ A [Wealthfolio](https://wealthfolio.app) addon that tracks your recurring subscr
 
 ## Requirements
 
-- [Wealthfolio](https://wealthfolio.app) desktop app (Windows / macOS)
-- Node.js 18+ (for building from source)
+- [Wealthfolio](https://wealthfolio.app) **3.13.0 or newer** (desktop or Docker/web). The addon runs in Wealthfolio's sandbox and uses the host's `lucide-react` 1.x
+- Node.js 20+ (for building from source)
 
 ## Permissions
 
@@ -25,15 +25,27 @@ Wealthfolio shows these on install. All of them are declared in `manifest.json`:
 - **Transaction History** (`activities`) — reads transactions on the accounts you select to detect recurring charges and match bills to the real bank movement that paid them; writes withdrawal activities only when you turn on **Wealthfolio Sync**.
 - **Application Settings** (`settings`) — reads your base currency so totals match the rest of the app. Read-only.
 - **File Operations** (`files`) — opens the system save dialog when you export your bills and subscriptions, so you choose the destination.
+- **Secrets** (`secrets`) — one-time migration of data that older versions of the addon kept in the system keyring into durable addon storage; the old entries are deleted once copied.
 - **User Interface** (`ui`) — adds the sidebar entry and registers the addon's pages.
 
 ## Installation
 
-### From source
+### Zip (any platform with `zip`, or PowerShell on Windows)
 
 ```bash
-git clone https://github.com/Baykenn/bills-and-subscriptions
-cd bills-and-subscriptions
+git clone https://github.com/enricof64/bills_and_subscriptions
+cd bills_and_subscriptions
+npm ci
+npm run package     # type-check, tests, build -> releases/bills-and-subscriptions-v<version>.zip
+```
+
+Install the zip from **Settings -> Addons -> Install Addon**. The zip holds `manifest.json` and `dist/addon.js` (CSS inlined).
+
+### From source (Windows desktop only)
+
+```bash
+git clone https://github.com/enricof64/bills_and_subscriptions
+cd bills_and_subscriptions
 npm install
 npm run ship        # builds and deploys to Wealthfolio in one step
 ```
@@ -90,3 +102,21 @@ scripts/
 ## License
 
 MIT — see [LICENSE](LICENSE)
+
+## Wealthfolio Sync: do not point it at an account that is already imported
+
+Sync writes one `WITHDRAWAL` per tracked charge. If the target account already
+receives the same bank movements from an import, every charge is counted twice
+(once imported, once synthetic). Sync into a dedicated cash account, or leave
+Sync off and use **Links** to match bills to the imported movements instead.
+
+## Staying in step with upstream
+
+This is a fork of [Baykenn/bills_and_subscriptions](https://github.com/Baykenn/bills_and_subscriptions).
+To pull in upstream changes:
+
+```bash
+git remote add upstream https://github.com/Baykenn/bills_and_subscriptions   # once
+git fetch upstream
+git merge upstream/main    # never rebase: the fork's own commits must stay
+```
